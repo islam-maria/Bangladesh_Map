@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>বাংলাদেশ ইন্টারেক্টিভ ডিজিটাল ম্যাপ</title>
+  <meta name="description" content="বাংলাদেশের ৮টি বিভাগ ও ৬৪টি জেলার ইন্টারেক্টিভ ম্যাপ — জেলার তথ্য, পর্যটনকেন্দ্র, নদী, রুট ও দূরত্ব মাপার সুবিধাসহ।">
+  <meta name="theme-color" content="#00664a">
+  <!-- Open Graph / Facebook preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="bn_BD">
+  <meta property="og:site_name" content="বাংলাদেশ ডিজিটাল ম্যাপ">
+  <meta property="og:title" content="বাংলাদেশ ইন্টারেক্টিভ ডিজিটাল ম্যাপ">
+  <meta property="og:description" content="বাংলাদেশের ৮টি বিভাগ ও ৬৪টি জেলার সীমানা, জেলার তথ্য, পর্যটনকেন্দ্র, প্রধান নদী ও রুট খোঁজার সুবিধা — এক ম্যাপে।">
+  <!-- Twitter / X card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="বাংলাদেশ ইন্টারেক্টিভ ডিজিটাল ম্যাপ">
+  <meta name="twitter:description" content="৮টি বিভাগ ও ৬৪টি জেলার ইন্টারেক্টিভ ম্যাপ।">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== Sidebar ========== -->
+  <aside id="sidebar" class="sidebar" aria-label="মানচিত্র নিয়ন্ত্রণ">
+    <header class="brand">
+      <div class="logo" aria-hidden="true">BD</div>
+      <div class="brand-text">
+        <h1>বাংলাদেশ ডিজিটাল ম্যাপ</h1>
+        <p>ইন্টারেক্টিভ প্রশাসনিক মানচিত্র</p>
+      </div>
+      <button id="closeSidebar" class="icon-btn sidebar-close" aria-label="মেনু বন্ধ করুন">✕</button>
+    </header>
+
+    <div class="search-wrap" role="search">
+      <label for="search" class="sr-only">বিভাগ, জেলা, উপজেলা বা স্থান খুঁজুন</label>
+      <input id="search" type="search" placeholder="বিভাগ, জেলা, উপজেলা বা স্থান খুঁজুন…"
+             autocomplete="off" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="false">
+      <ul id="searchResults" class="search-results" role="listbox" hidden></ul>
+    </div>
+
+    <section class="card-section">
+      <h2>৮টি বিভাগ <span class="muted">(৬৪ জেলা)</span></h2>
+      <ul id="divisionList" class="division-list"></ul>
+      <button id="resetBtn" class="btn ghost" type="button">সম্পূর্ণ বাংলাদেশ দেখুন</button>
+    </section>
+
+    <section class="card-section">
+      <h2>লেয়ার</h2>
+      <label class="toggle"><input type="checkbox" id="lyrDivisions" checked> বিভাগের সীমানা</label>
+      <label class="toggle"><input type="checkbox" id="lyrDistricts" checked> জেলার সীমানা ও রঙ</label>
+      <label class="toggle"><input type="checkbox" id="lyrDistMarkers" checked> জেলার মার্কার</label>
+      <label class="toggle"><input type="checkbox" id="lyrUpz"> উপজেলার বিন্দু</label>
+      <label class="toggle"><input type="checkbox" id="lyrPlaces" checked> গুরুত্বপূর্ণ স্থান</label>
+      <label class="toggle"><input type="checkbox" id="lyrTourism" checked> পর্যটনকেন্দ্র</label>
+      <label class="toggle"><input type="checkbox" id="lyrRivers" checked> প্রধান নদী</label>
+    </section>
+
+    <section class="card-section">
+      <h2>পর্যটনকেন্দ্র</h2>
+      <div class="chip-row" id="tourFilter">
+        <button type="button" class="chip on" data-cat="all">সব</button>
+        <button type="button" class="chip" data-cat="Beach">সৈকত</button>
+        <button type="button" class="chip" data-cat="Hill">পাহাড়</button>
+        <button type="button" class="chip" data-cat="Nature">প্রকৃতি</button>
+        <button type="button" class="chip" data-cat="Historical">ঐতিহাসিক</button>
+      </div>
+      <ul id="tourList" class="tour-list"></ul>
+    </section>
+
+    <section class="card-section">
+      <h2>রুট খুঁজুন (গাড়ি)</h2>
+      <label class="field">থেকে <select id="routeFrom"></select></label>
+      <label class="field">গন্তব্য <select id="routeTo"></select></label>
+      <div class="btn-row">
+        <button id="routeBtn" class="btn-primary" type="button">রুট দেখান</button>
+        <button id="routeClear" class="btn-outline" type="button">মুছুন</button>
+      </div>
+      <p id="routeInfo" class="hint"></p>
+    </section>
+
+    <section class="card-section">
+      <h2>সরঞ্জাম</h2>
+      <div class="tools">
+        <button id="locateBtn" class="tool-btn" type="button" aria-pressed="false">📍 লাইভ লোকেশন</button>
+        <button id="distBtn" class="tool-btn" type="button" aria-pressed="false">📏 দূরত্ব মাপুন</button>
+        <button id="darkBtn" class="tool-btn" type="button" aria-pressed="false">🌙 ডার্ক মোড</button>
+        <button id="fullBtn" class="tool-btn" type="button">⛶ পূর্ণ পর্দা</button>
+      </div>
+      <p class="hint">মাউস/টাচ দিয়ে টেনে সরান, স্ক্রল বা <b>+ / −</b> দিয়ে জুম করুন। জেলায় ক্লিক করলে তথ্য দেখাবে।</p>
+    </section>
+
+    <section class="card-section">
+      <h2>মানচিত্র সংকেত</h2>
+      <div id="legend" class="legend"></div>
+    </section>
+
+    <footer class="sources">
+      সীমানা: geoBoundaries (CC BY 3.0 IGO; উৎস BBS/OCHA) · জনসংখ্যা ও উপজেলা: জনশুমারি ২০২২ (উইকিপিডিয়ার তালিকা) · নদী ও পর্যটনকেন্দ্রের অবস্থান: OpenStreetMap contributors (Overpass / Nominatim) · টাইল: Esri
+    </footer>
+  </aside>
+
+  <!-- ========== Map ========== -->
+  <main id="mapWrap">
+    <div id="map" role="region" aria-label="বাংলাদেশের মানচিত্র"></div>
+    <button id="menuBtn" class="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false">☰ মেনু</button>
+
+    <aside id="panel" class="panel" hidden aria-live="polite">
+      <button id="panelClose" class="icon-btn panel-close" type="button" aria-label="তথ্য বন্ধ করুন">✕</button>
+      <div id="panelBody"></div>
+    </aside>
+
+    <div id="measureBar" class="measure-bar" hidden>
+      <span id="measureText"></span>
+      <button id="measureClear" class="btn-outline" type="button">মুছুন</button>
+      <button id="measureOff" class="btn-primary" type="button">বন্ধ</button>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <div id="loader" class="loader">মানচিত্র লোড হচ্ছে…</div>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/bd-meta.js"></script>
+<script src="js/bd-divisions.js"></script>
+<script src="js/bd-districts.js"></script>
+<script src="js/bd-upazilas.js"></script>
+<script src="js/bd-rivers.js"></script>
+<script src="js/bd-tourism.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

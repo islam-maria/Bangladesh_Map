@@ -1,0 +1,1 @@
+window.BD_DIVISION_INFO = {"Dhaka":{"bn":"ঢাকা","cls":"dhaka"},"Chattogram":{"bn":"চট্টগ্রাম","cls":"chattogram"},"Rajshahi":{"bn":"রাজশাহী","cls":"rajshahi"},"Khulna":{"bn":"খুলনা","cls":"khulna"},"Barishal":{"bn":"বরিশাল","cls":"barishal"},"Sylhet":{"bn":"সিলেট","cls":"sylhet"},"Rangpur":{"bn":"রংপুর","cls":"rangpur"},"Mymensingh":{"bn":"ময়মনসিংহ","cls":"mymensingh"}};
